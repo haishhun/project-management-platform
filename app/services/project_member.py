@@ -34,7 +34,7 @@ class ProjectMemberService:
             )
 
             if project_membership is None:
-                raise ForbiddenException("Access Forbidden.")
+                raise ResourceDoesNotExistException("Project does not exist.")
             if project_membership.role != ProjectRole.OWNER:
                 raise ForbiddenException(
                     "You do not have permission to add members to the project."

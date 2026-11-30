@@ -158,7 +158,7 @@ def test_get_project_by_id_as_non_member(session):
         name="Backend Platform",
         description="A project management platform",
     )
-    with pytest.raises(ForbiddenException):
+    with pytest.raises(ResourceDoesNotExistException):
         project_service.get_by_id(project_id=project.id, user_id=non_member.id)
 
 
@@ -414,7 +414,7 @@ def test_update_project_as_non_member(session):
         name="Backend Platform",
         description="A project management platform",
     )
-    with pytest.raises(ForbiddenException):
+    with pytest.raises(ResourceDoesNotExistException):
         project_service.update(
             project_id=project.id, user_id=non_member.id, name="New Name"
         )
@@ -532,7 +532,7 @@ def test_delete_project_as_non_member(session):
         name="Backend Platform",
         description="A project management platform",
     )
-    with pytest.raises(ForbiddenException):
+    with pytest.raises(ResourceDoesNotExistException):
         project_service.delete(project_id=project.id, user_id=non_member.id)
     found_project = project_repo.get_by_id(project.id)
 

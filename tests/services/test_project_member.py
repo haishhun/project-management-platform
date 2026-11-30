@@ -127,7 +127,7 @@ def test_add_member_as_non_member(session):
         name="Test Project",
     )
 
-    with pytest.raises(ForbiddenException):
+    with pytest.raises(ResourceDoesNotExistException):
         project_member_service.add_member(
             project_id=project.id,
             actor_id=actor.id,

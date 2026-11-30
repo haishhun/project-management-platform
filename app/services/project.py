@@ -49,12 +49,12 @@ class ProjectService:
     def get_by_id(self, project_id: UUID, user_id: UUID) -> Project:
         project = self.project_repo.get_by_id(project_id=project_id)
         if project is None:
-            raise ResourceDoesNotExistException("The project does not exist.")
+            raise ResourceDoesNotExistException("Project does not exist.")
         membership = self.project_member_repo.get_by_project_and_member(
             project_id=project_id, user_id=user_id
         )
         if membership is None:
-            raise ForbiddenException("Access Forbidden.")
+            raise ResourceDoesNotExistException("Project does not exist.")
         return project
 
     def list_by_user(self, user_id: UUID) -> Sequence[Project]:
@@ -79,7 +79,7 @@ class ProjectService:
             )
 
             if project_member is None:
-                raise ForbiddenException("Access Forbidden.")
+                raise ResourceDoesNotExistException("Project does not exist.")
 
             if project_member.role != ProjectRole.OWNER:
                 raise ForbiddenException(
@@ -113,7 +113,7 @@ class ProjectService:
             )
 
             if project_member is None:
-                raise ForbiddenException("Access Forbidden.")
+                raise ResourceDoesNotExistException("Project does not exist.")
 
             if project_member.role != ProjectRole.OWNER:
                 raise ForbiddenException(

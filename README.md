@@ -318,7 +318,7 @@ PostgreSQL
 - [x] Handle concurrent duplicate adds as a conflict
 - [x] Remove project member (OWNER only)
 - [x] Prevent removing the project owner
-- [x] Return 404 to non-members when removing members or leaving
+- [x] Return 404 to non-members on all project operations
 - [x] Leave a project
 - [x] Prevent the owner from leaving
 - [x] Test adding members
