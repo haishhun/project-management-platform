@@ -574,3 +574,30 @@ def test_leave_project_unassigns_tasks(session):
 
     assert task.assigned_to_id is None
     assert membership is None
+
+
+def test_leave_project_as_owner(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+
+    with pytest.raises(ForbiddenException):
+        project_member_service.leave_project(project_id=project.id, actor_id=owner.id)
+
+    membership = ProjectMemberRepository(session).get_by_project_and_member(
+        project_id=project.id, user_id=owner.id
+    )
+
+    assert membership is not None
+    assert membership.role == ProjectRole.OWNER
