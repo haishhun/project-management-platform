@@ -9,7 +9,7 @@ from app.core.exceptions import (
 )
 from app.models import ProjectMember
 from app.models.project_member import ProjectRole
-from app.repositories import ProjectMemberRepository, UserRepository
+from app.repositories import ProjectMemberRepository, TaskRepository, UserRepository
 from app.services.project import ProjectService
 from app.services.project_member import ProjectMemberService
 
@@ -445,3 +445,44 @@ def test_remove_member_project_not_found(session):
             actor_id=owner.id,
             user_id=target.id,
         )
+
+
+def test_remove_member_unassigns_tasks(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+    task_repo = TaskRepository(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=member.id,
+    )
+    task = task_repo.create(
+        project_id=project.id,
+        title="Test Title",
+        created_by_id=owner.id,
+        assigned_to_id=member.id,
+    )
+
+    project_member_service.remove_member(
+        project_id=project.id, actor_id=owner.id, user_id=member.id
+    )
+    session.refresh(task)
+    assert task.assigned_to_id is None
