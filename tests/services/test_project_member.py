@@ -601,3 +601,29 @@ def test_leave_project_as_owner(session):
 
     assert membership is not None
     assert membership.role == ProjectRole.OWNER
+
+
+def test_leave_project_as_non_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    user = user_repo.create(
+        email="user@example.com",
+        password_hash="hashed_password",
+        first_name="User",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        project_member_service.leave_project(project_id=project.id, actor_id=user.id)
