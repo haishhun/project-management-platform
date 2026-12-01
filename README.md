@@ -321,13 +321,13 @@ PostgreSQL
 - [x] Return 404 to non-members on all project operations
 - [x] Leave a project
 - [x] Prevent the owner from leaving
+- [x] Unassign a member's tasks when they leave or are removed
 - [x] Test adding members
 - [x] Test removing members
-- [ ] Test leaving a project
-- [ ] Change member role
+- [x] Test leaving a project
 - [ ] Transfer project ownership
 - [ ] Enforce exactly-one-owner business rule
-- [ ] Test role changes and ownership transfer
+- [ ] Test ownership transfer
 
 ### Task Service
 
@@ -414,7 +414,8 @@ PostgreSQL
 - [ ] Delete project
 - [ ] Add project member
 - [ ] Remove project member
-- [ ] Change member role
+- [ ] Leave project
+- [ ] Transfer project ownership
 - [ ] Create task
 - [ ] Retrieve task
 - [ ] List project tasks
