@@ -486,3 +486,45 @@ def test_remove_member_unassigns_tasks(session):
     )
     session.refresh(task)
     assert task.assigned_to_id is None
+
+
+def test_leave_project_as_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+    project_member_repo = ProjectMemberRepository(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=member.id,
+    )
+
+    project_member_service.leave_project(project_id=project.id, actor_id=member.id)
+
+    membership = project_member_repo.get_by_project_and_member(
+        project_id=project.id, user_id=member.id
+    )
+
+    owner_membership = project_member_repo.get_by_project_and_member(
+        project_id=project.id, user_id=owner.id
+    )
+    assert membership is None
+    assert owner_membership is not None
+    assert owner_membership.role == ProjectRole.OWNER
