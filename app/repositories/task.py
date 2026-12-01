@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ResourceDoesNotExistException
@@ -96,4 +96,13 @@ class TaskRepository:
             raise ResourceDoesNotExistException("Task does not exist.")
 
         self.db.delete(task)
+        self.db.flush()
+
+    def unassign_user_in_project(self, project_id: UUID, user_id: UUID) -> None:
+        query = (
+            update(Task)
+            .where(Task.project_id == project_id, Task.assigned_to_id == user_id)
+            .values(assigned_to_id=None)
+        )
+        self.db.execute(query)
         self.db.flush()
