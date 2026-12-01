@@ -309,3 +309,65 @@ def test_delete_task_not_found(session):
 
     with pytest.raises(ResourceDoesNotExistException):
         task_repo.delete(task_id=uuid4())
+
+
+def test_unassign_user_in_project(session):
+    task_repo = TaskRepository(session)
+    project_repo = ProjectRepository(session)
+    user_repo = UserRepository(session)
+    user_1 = user_repo.create(
+        first_name="Test",
+        last_name="User",
+        email="test@test.com",
+        password_hash="original_hash",
+    )
+    user_2 = user_repo.create(
+        first_name="Other",
+        last_name="User",
+        email="other@test.com",
+        password_hash="original_hash2",
+    )
+    project_1 = project_repo.create(
+        name="Test Project 1",
+        description="Test Description 1",
+    )
+    project_2 = project_repo.create(
+        name="Test Project 2",
+        description="Test Description 2",
+    )
+    task_1 = task_repo.create(
+        project_id=project_1.id,
+        title="Original Task 1",
+        description="Original Description 1",
+        status=TaskStatus.TODO,
+        priority=TaskPriority.LOW,
+        created_by_id=user_1.id,
+        assigned_to_id=user_1.id,
+    )
+    task_2 = task_repo.create(
+        project_id=project_2.id,
+        title="Original Task 2",
+        description="Original Description 2",
+        status=TaskStatus.TODO,
+        priority=TaskPriority.LOW,
+        created_by_id=user_1.id,
+        assigned_to_id=user_1.id,
+    )
+    task_3 = task_repo.create(
+        project_id=project_1.id,
+        title="Original Task 3",
+        description="Original Description 3",
+        status=TaskStatus.TODO,
+        priority=TaskPriority.LOW,
+        created_by_id=user_1.id,
+        assigned_to_id=user_2.id,
+    )
+
+    task_repo.unassign_user_in_project(project_id=project_1.id, user_id=user_1.id)
+    session.refresh(task_1)
+    session.refresh(task_2)
+    session.refresh(task_3)
+
+    assert task_1.assigned_to_id is None
+    assert task_2.assigned_to_id == user_1.id
+    assert task_3.assigned_to_id == user_2.id
