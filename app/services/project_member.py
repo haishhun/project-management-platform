@@ -9,7 +9,12 @@ from app.core.exceptions import (
     ResourceDoesNotExistException,
 )
 from app.models.project_member import ProjectMember, ProjectRole
-from app.repositories import ProjectMemberRepository, ProjectRepository, UserRepository
+from app.repositories import (
+    ProjectMemberRepository,
+    ProjectRepository,
+    TaskRepository,
+    UserRepository,
+)
 
 
 class ProjectMemberService:
@@ -18,6 +23,7 @@ class ProjectMemberService:
         self.project_repo = ProjectRepository(db)
         self.project_member_repo = ProjectMemberRepository(db)
         self.user_repo = UserRepository(db)
+        self.task_repo = TaskRepository(db)
 
     def add_member(
         self,
@@ -91,10 +97,16 @@ class ProjectMemberService:
                 raise ResourceDoesNotExistException(
                     "User is not associated with this project."
                 )
+
             if target_membership.role == ProjectRole.OWNER:
                 raise ForbiddenException("The project owner cannot be removed.")
+
+            self.task_repo.unassign_user_in_project(
+                project_id=project_id, user_id=user_id
+            )
             self.project_member_repo.delete(project_id=project_id, user_id=user_id)
             self.db.commit()
+
         except Exception:
             self.db.rollback()
             raise
@@ -116,6 +128,9 @@ class ProjectMemberService:
                     "The project owner cannot leave. Transfer ownership first."
                 )
 
+            self.task_repo.unassign_user_in_project(
+                project_id=project_id, user_id=actor_id
+            )
             self.project_member_repo.delete(project_id=project_id, user_id=actor_id)
             self.db.commit()
         except Exception:
