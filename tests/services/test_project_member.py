@@ -627,3 +627,18 @@ def test_leave_project_as_non_member(session):
 
     with pytest.raises(ResourceDoesNotExistException):
         project_member_service.leave_project(project_id=project.id, actor_id=user.id)
+
+
+def test_leave_project_project_not_found(session):
+    user_repo = UserRepository(session)
+    project_member_service = ProjectMemberService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        project_member_service.leave_project(project_id=uuid4(), actor_id=owner.id)
