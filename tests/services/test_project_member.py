@@ -689,3 +689,65 @@ def test_transfer_ownership_as_owner(session):
     assert old_owner_membership.role == ProjectRole.MEMBER
     assert new_owner_membership is not None
     assert new_owner_membership.role == ProjectRole.OWNER
+
+
+def test_transfer_ownership_as_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+    project_member_repo = ProjectMemberRepository(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    target = user_repo.create(
+        email="target@example.com",
+        password_hash="hashed_password1",
+        first_name="Target",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=member.id,
+    )
+
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=target.id,
+    )
+    with pytest.raises(ForbiddenException):
+        project_member_service.transfer_ownership(
+            project_id=project.id, actor_id=member.id, new_owner_id=target.id
+        )
+
+    owner_membership = project_member_repo.get_by_project_and_member(
+        project_id=project.id, user_id=owner.id
+    )
+    member_membership = project_member_repo.get_by_project_and_member(
+        project_id=project.id, user_id=member.id
+    )
+    target_membership = project_member_repo.get_by_project_and_member(
+        project_id=project.id, user_id=target.id
+    )
+
+    assert owner_membership is not None
+    assert owner_membership.role == ProjectRole.OWNER
+    assert member_membership is not None
+    assert member_membership.role == ProjectRole.MEMBER
+    assert target_membership is not None
+    assert target_membership.role == ProjectRole.MEMBER
