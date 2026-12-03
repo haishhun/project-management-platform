@@ -880,3 +880,25 @@ def test_transfer_ownership_to_self(session):
 
     assert owner_membership is not None
     assert owner_membership.role == ProjectRole.OWNER
+
+
+def test_transfer_ownership_project_not_found(session):
+    user_repo = UserRepository(session)
+    project_member_service = ProjectMemberService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    with pytest.raises(ResourceDoesNotExistException):
+        project_member_service.transfer_ownership(
+            project_id=uuid4(), actor_id=owner.id, new_owner_id=member.id
+        )
