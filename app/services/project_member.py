@@ -136,3 +136,44 @@ class ProjectMemberService:
         except Exception:
             self.db.rollback()
             raise
+
+    def transfer_ownership(
+        self, project_id: UUID, actor_id: UUID, new_owner_id: UUID
+    ) -> ProjectMember:
+        try:
+            project = self.project_repo.get_by_id(project_id=project_id)
+            if project is None:
+                raise ResourceDoesNotExistException("Project does not exist.")
+
+            actor_membership = self.project_member_repo.get_by_project_and_member(
+                project_id=project_id, user_id=actor_id
+            )
+            if actor_membership is None:
+                raise ResourceDoesNotExistException("Project does not exist.")
+            if actor_membership.role != ProjectRole.OWNER:
+                raise ForbiddenException(
+                    "Only the project owner can transfer ownership."
+                )
+            target_membership = self.project_member_repo.get_by_project_and_member(
+                project_id=project_id,
+                user_id=new_owner_id,
+            )
+            if target_membership is None:
+                raise ResourceDoesNotExistException(
+                    "User is not associated with this project."
+                )
+
+            if new_owner_id == actor_id:
+                raise ConflictException("You already own this project.")
+
+            self.project_member_repo.update(
+                project_id=project_id, user_id=actor_id, role=ProjectRole.MEMBER
+            )
+            new_owner = self.project_member_repo.update(
+                project_id=project_id, user_id=new_owner_id, role=ProjectRole.OWNER
+            )
+            self.db.commit()
+            return new_owner
+        except Exception:
+            self.db.rollback()
+            raise
