@@ -325,9 +325,9 @@ PostgreSQL
 - [x] Test adding members
 - [x] Test removing members
 - [x] Test leaving a project
-- [ ] Transfer project ownership
-- [ ] Enforce exactly-one-owner business rule
-- [ ] Test ownership transfer
+- [x] Transfer project ownership
+- [x] Enforce exactly-one-owner business rule
+- [x] Test ownership transfer
 
 ### Task Service
 
