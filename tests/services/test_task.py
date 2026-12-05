@@ -148,3 +148,38 @@ def test_create_task_assignee_not_in_project(session):
     tasks_list = task_repo.get_all_by_project(project_id=project.id)
 
     assert len(tasks_list) == 0
+
+
+def test_create_task_as_non_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    task_service = TaskService(session)
+    task_repo = TaskRepository(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    non_member = user_repo.create(
+        email="non_member@example.com",
+        password_hash="hashed_password1",
+        first_name="Non-Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        task_service.create(
+            project_id=project.id,
+            actor_id=non_member.id,
+            title="New Task",
+        )
+
+    tasks_list = task_repo.get_all_by_project(project_id=project.id)
+
+    assert len(tasks_list) == 0
