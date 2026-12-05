@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import pytest
 
 from app.core.exceptions import ResourceDoesNotExistException
@@ -183,3 +185,22 @@ def test_create_task_as_non_member(session):
     tasks_list = task_repo.get_all_by_project(project_id=project.id)
 
     assert len(tasks_list) == 0
+
+
+def test_create_task_project_not_found(session):
+    user_repo = UserRepository(session)
+    task_service = TaskService(session)
+
+    user = user_repo.create(
+        email="user@example.com",
+        password_hash="hashed_password",
+        first_name="User",
+        last_name="User",
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        task_service.create(
+            project_id=uuid4(),
+            actor_id=user.id,
+            title="New Task",
+        )
