@@ -204,3 +204,40 @@ def test_create_task_project_not_found(session):
             actor_id=user.id,
             title="New Task",
         )
+
+
+def test_get_task_as_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+    task_service = TaskService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=member.id,
+    )
+    task = task_service.create(
+        project_id=project.id, actor_id=owner.id, title="New Task"
+    )
+    result = task_service.get_by_id(task_id=task.id, actor_id=member.id)
+
+    assert result.id == task.id
+    assert result.title == "New Task"
