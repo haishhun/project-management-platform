@@ -270,3 +270,36 @@ def test_get_task_as_non_member(session):
 
     with pytest.raises(ResourceDoesNotExistException):
         task_service.get_by_id(task_id=task.id, actor_id=non_member.id)
+
+
+def test_get_task_not_found(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+    task_service = TaskService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=member.id,
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        task_service.get_by_id(task_id=uuid4(), actor_id=member.id)
