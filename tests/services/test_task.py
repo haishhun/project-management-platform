@@ -241,3 +241,32 @@ def test_get_task_as_member(session):
 
     assert result.id == task.id
     assert result.title == "New Task"
+
+
+def test_get_task_as_non_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    task_service = TaskService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    non_member = user_repo.create(
+        email="non_member@example.com",
+        password_hash="hashed_password1",
+        first_name="Non-Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+    task = task_service.create(
+        project_id=project.id, actor_id=owner.id, title="New Task"
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        task_service.get_by_id(task_id=task.id, actor_id=non_member.id)
