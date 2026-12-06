@@ -66,3 +66,16 @@ class TaskService:
         except Exception:
             self.db.rollback()
             raise
+
+    def get_by_id(self, task_id: UUID, actor_id: UUID) -> Task:
+        task = self.task_repo.get_by_id(task_id=task_id)
+        if task is None:
+            raise ResourceDoesNotExistException("Task does not exist.")
+
+        actor_membership = self.project_member_repo.get_by_project_and_member(
+            project_id=task.project_id, user_id=actor_id
+        )
+        if actor_membership is None:
+            raise ResourceDoesNotExistException("Task does not exist.")
+
+        return task
