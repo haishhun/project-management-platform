@@ -331,10 +331,10 @@ PostgreSQL
 
 ### Task Service
 
-- [ ] Implement TaskService
-- [ ] Initialize TaskRepository
-- [ ] Create task
-- [ ] Retrieve task
+- [x] Implement TaskService
+- [x] Initialize TaskRepository
+- [x] Create task
+- [x] Retrieve task
 - [ ] List tasks by project
 - [ ] Update task
 - [ ] Change task status
