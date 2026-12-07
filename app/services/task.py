@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from datetime import date
 from uuid import UUID
 
@@ -79,3 +80,17 @@ class TaskService:
             raise ResourceDoesNotExistException("Task does not exist.")
 
         return task
+
+    def list_by_project(self, project_id: UUID, actor_id: UUID) -> Sequence[Task]:
+        project = self.project_repo.get_by_id(project_id=project_id)
+        if project is None:
+            raise ResourceDoesNotExistException("Project does not exist.")
+        project_membership = self.project_member_repo.get_by_project_and_member(
+            project_id=project_id, user_id=actor_id
+        )
+        if project_membership is None:
+            raise ResourceDoesNotExistException("Project does not exist.")
+
+        tasks = self.task_repo.get_all_by_project(project_id=project_id)
+
+        return tasks
