@@ -344,3 +344,37 @@ def test_list_tasks_as_member(session):
 
     assert len(tasks) == 2
     assert {t.id for t in tasks} == {task1.id, task2.id}
+
+
+def test_list_tasks_empty(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    project_member_service = ProjectMemberService(session)
+    task_service = TaskService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    member = user_repo.create(
+        email="member@example.com",
+        password_hash="hashed_password1",
+        first_name="Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+
+    project_member_service.add_member(
+        project_id=project.id,
+        actor_id=owner.id,
+        user_id=member.id,
+    )
+
+    tasks = task_service.list_by_project(project_id=project.id, actor_id=member.id)
+
+    assert len(tasks) == 0
