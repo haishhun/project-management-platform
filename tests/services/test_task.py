@@ -378,3 +378,28 @@ def test_list_tasks_empty(session):
     tasks = task_service.list_by_project(project_id=project.id, actor_id=member.id)
 
     assert len(tasks) == 0
+
+
+def test_list_tasks_as_non_member(session):
+    user_repo = UserRepository(session)
+    project_service = ProjectService(session)
+    task_service = TaskService(session)
+
+    owner = user_repo.create(
+        email="owner@example.com",
+        password_hash="hashed_password",
+        first_name="Owner",
+        last_name="User",
+    )
+    non_member = user_repo.create(
+        email="non_member@example.com",
+        password_hash="hashed_password1",
+        first_name="Non-Member",
+        last_name="User",
+    )
+    project = project_service.create(
+        owner_id=owner.id,
+        name="Test Project",
+    )
+    with pytest.raises(ResourceDoesNotExistException):
+        task_service.list_by_project(project_id=project.id, actor_id=non_member.id)
