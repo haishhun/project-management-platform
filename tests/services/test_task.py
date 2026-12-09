@@ -403,3 +403,18 @@ def test_list_tasks_as_non_member(session):
     )
     with pytest.raises(ResourceDoesNotExistException):
         task_service.list_by_project(project_id=project.id, actor_id=non_member.id)
+
+
+def test_list_tasks_project_not_found(session):
+    user_repo = UserRepository(session)
+    task_service = TaskService(session)
+
+    user = user_repo.create(
+        email="user@example.com",
+        password_hash="hashed_password",
+        first_name="User",
+        last_name="User",
+    )
+
+    with pytest.raises(ResourceDoesNotExistException):
+        task_service.list_by_project(project_id=uuid4(), actor_id=user.id)
