@@ -335,7 +335,7 @@ PostgreSQL
 - [x] Initialize TaskRepository
 - [x] Create task
 - [x] Retrieve task
-- [ ] List tasks by project
+- [x] List tasks by project
 - [ ] Update task
 - [ ] Change task status
 - [ ] Change task priority
