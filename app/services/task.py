@@ -13,6 +13,7 @@ from app.repositories import (
     ProjectRepository,
     TaskRepository,
 )
+from app.repositories.task import UNSET, _Unset
 
 
 class TaskService:
@@ -94,3 +95,49 @@ class TaskService:
         tasks = self.task_repo.get_all_by_project(project_id=project_id)
 
         return tasks
+
+    def update(
+        self,
+        task_id: UUID,
+        actor_id: UUID,
+        *,
+        title: str | None = None,
+        description: str | None | _Unset = UNSET,
+        status: TaskStatus | None = None,
+        priority: TaskPriority | None = None,
+        assigned_to_id: UUID | None | _Unset = UNSET,
+        due_date: date | None | _Unset = UNSET,
+    ) -> Task:
+        try:
+            task = self.task_repo.get_by_id(task_id=task_id)
+            if task is None:
+                raise ResourceDoesNotExistException("Task does not exist.")
+            actor_membership = self.project_member_repo.get_by_project_and_member(
+                project_id=task.project_id, user_id=actor_id
+            )
+            if actor_membership is None:
+                raise ResourceDoesNotExistException("Task does not exist.")
+            if not isinstance(assigned_to_id, _Unset) and assigned_to_id is not None:
+                assignee_membership = (
+                    self.project_member_repo.get_by_project_and_member(
+                        project_id=task.project_id, user_id=assigned_to_id
+                    )
+                )
+                if assignee_membership is None:
+                    raise ResourceDoesNotExistException(
+                        "User is not associated with this project."
+                    )
+            updated_task = self.task_repo.update(
+                task_id=task_id,
+                title=title,
+                description=description,
+                status=status,
+                priority=priority,
+                assigned_to_id=assigned_to_id,
+                due_date=due_date,
+            )
+            self.db.commit()
+            return updated_task
+        except Exception:
+            self.db.rollback()
+            raise
